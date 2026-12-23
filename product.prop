@@ -24,7 +24,8 @@ bluetooth.profile.sap.server.enabled?=true
 # ringbuf, sk_storage, LRU, clsact) as backports.
 ro.bpf.kver_override=5.10.30
 
-# LineageOS Updater: no list for the Lumia 950 yet. Never point it at the
-# cityman lists (a17.json, cityman.json): they hold Lumia 950 XL builds. When
-# there are talkman releases, give it its own file in an ota branch (API v2,
-# tools/updater-json.py, at most 91 bytes for the property).
+# LineageOS Updater (API v2): a17.json in the ota branch of the talkman device
+# repository, written with tools/updater-json.py at every release. Never point
+# it at the cityman lists: they hold Lumia 950 XL builds. The Updater does not
+# follow redirects for the list, and a property holds at most 91 bytes.
+lineage.updater.uri=https://raw.githubusercontent.com/giannoccarol/android_device_msft_talkman/ota/a17.json
