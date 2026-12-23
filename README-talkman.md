@@ -1,7 +1,8 @@
 # Lumia 950 (talkman), LineageOS 24.0 (Android 17)
 
-Work in progress. It boots on one phone, an RM-1104 (single SIM), since 2026-12-23. The bootloader, the TWRP and the
-installer for the Lumia 950 are ready (see below).
+Work in progress. It has run on one phone, an RM-1104 (single SIM), since 2026-12-23: see
+[First boots](#first-boots-2026-12-23) for what works and what has not been tried. The bootloader, the TWRP and the
+installer for the Lumia 950 are ready too (see below).
 
 `lineage-24-talkman` starts from `lineage-24-cityman`, the Lumia 950 XL tree (`README-cityman.md` describes what
 it carries: the Android 16 and 17 port, camera, iris, radio, audio). The two phones share most of the hardware,
@@ -22,12 +23,13 @@ the kernel (`Image.gz-dtb` has both DTBs) and the blobs. What changes on the Lum
 Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 
 - LK: [`talkman` branch of lk2nd-cityman](https://github.com/giannoccarol/lk2nd-cityman/tree/talkman), lk2nd with a
-  driver for the Duke panel. The menu shows up on screen, fastboot works, and it starts TWRP from the `recovery`
-  partition.
+  driver for the Duke panel. The menu shows up on screen, fastboot works, and it starts Android and TWRP. On a normal
+  boot it leaves the logo of the UEFI on the screen until the boot animation.
 - TWRP for Android 17: [release](https://github.com/giannoccarol/android_device_msft_talkman/releases/tag/twrp-talkman-a17-20261223),
   with the kernel of this port. Screen, touch, adb and internal storage work.
 - Installer: [`talkman` branch of the installer](https://github.com/giannoccarol/installer-cityman-a16/tree/talkman),
-  `-Device talkman`. From Windows 10 Mobile it does everything but the ROM.
+  `-Device talkman`. It goes from Windows 10 Mobile to the ROM. On this phone the ROM went in by hand the first time
+  and with the installer (Update mode) after that.
 
 ## Done in this branch
 
@@ -43,7 +45,8 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   MSM8992 values, Nexus 6P display values, 3000 mAh. Nothing measured on the phone. When merging
   `lineage-24-cityman`, keep this file: the cityman one is 4+4 MSM8994.
 - Install safety: the zip stops when `/sys/devices/soc0/soc_id` is not 251 (the Lumia TWRPs run on both phones and
-  report the same names); no LK or TWRP in the zip (`bootchain/` holds the Lumia 950 XL ones); no Updater list.
+  report the same names); no LK or TWRP in the zip (`bootchain/` holds the Lumia 950 XL ones). The Updater reads
+  `a17.json` in the `ota` branch of this repository, written with `tools/updater-json.py` at every release.
 - Vendor (`lineage-24-talkman` of the vendor tree): ADSP and Venus firmware signed for the MSM8992; no MSM8994 MBA
   or modem, so the modem comes from the phone's modem partition.
 - Kernel DT (`lineage-24-cityman` of the kernel, `280ea769e3d`). Checked in TWRP: the kernel takes over the display
@@ -73,12 +76,29 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 ## First boots, 2026-12-23
 
 Seen in Android on the RM-1104 (SELinux permissive): display, touch, brightness, GPU, all six cores, 19 sensors, sound
-card, Wi-Fi, NFC, modem start without a SIM, rear and front camera, charging from a PC. The first boot of the day ended in
-a kernel crash 0.54 s after the start, when `msm_thermal` powered up the A57 cluster only to read its frequencies; the
-kernel does not do that any more (`08597b42a1c`), and it has not come back since.
+card, Bluetooth on, Wi-Fi, NFC, rear and front camera, charging from a PC. With a SIM (Iliad): LTE, mobile data, sending
+SMS. Outgoing calls: the other side hears the phone, but in the one call made so far nothing was heard from the earpiece.
+The mixer path, the audio files and the wiring in the DT are the ones of the 950 XL, where the earpiece works, so this is
+still to be checked with a longer call.
 
-Not tried yet: calls, SMS and mobile data, audio, Bluetooth, GPS, microSD, USB-C adapters, iris unlock, video recording,
-RM-1118 (dual SIM).
+Found and fixed on the way, in the shared kernel unless noted:
+
+- The first boot of the day ended in a kernel crash 0.54 s after the start, when `msm_thermal` powered up the A57 cluster
+  only to read its frequencies. The kernel does not do that any more (`08597b42a1c`), and it has not come back.
+- The SIM was never read: the helpers for the Windows modem firmware only knew the 950 XL (`b246572a05a`).
+- The modem crashed when LTE and Wi-Fi were on together: `qcom,wlan-no-modem-coex`, as on the 950 XL (`6926cf5d8d0`).
+- The phone whistled at about 4 kHz while the camera was closed: the supply of the focus coil was always on
+  (`fab2ac69556`, same change as `ee7c7cc1db4` on the 950 XL).
+- A PC port charged at 300 mA until the next replug (`c170a3cab7d`).
+- Every restart of adbd could corrupt memory and restart the phone, on the 950 XL too (`7e57e61ae58`).
+- LK switched the logo off at every boot (LK `bbbe30bb`).
+
+The [installer](https://github.com/giannoccarol/installer-cityman-a16/tree/talkman) has installed the ROM on this phone in
+Update mode, data kept, from Linux with PowerShell 7.
+
+Not tried yet: incoming calls and SMS, the loudspeaker in a call, Bluetooth audio, GPS, headphones, microSD, USB-C
+adapters, OTG, wall chargers, iris unlock, video recording, RM-1118 (dual SIM). VoLTE does not work on Iliad: the network
+answers 503 and the call goes to 3G.
 
 ## To do
 
@@ -92,7 +112,7 @@ RM-1118 (dual SIM).
 - Display: brightness curve (now the Sergej panel table), density 564 is right for 5.2".
 - Measure thermal steps, pop_mem and GPU sensor ids. `msm_therm`, used by the skin rules, reads right on the phone;
   `quiet_therm` and `pa_therm1` are not fitted and read -40 C, so no rule may use them.
-- The `bootchain/` step (LK and TWRP in the zip) and an Updater list.
+- The `bootchain/` step (LK and TWRP in the zip).
 
 ## Credits
 
