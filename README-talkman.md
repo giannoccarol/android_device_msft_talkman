@@ -55,6 +55,10 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   their ids, and so do the lens controller and the flash; the torch lights. No picture taken yet.
 - Always-on display (`119e7e2e98c`): the Duke panel gets the idle mode commands of the 950 XL panel. In TWRP it goes to
   doze and back without DSI errors; how it looks and what it saves is still to be seen in Android.
+- USB-C (`e43bb527037`, `adbdfe6b8bd`): UC120, mux and ANX7816 are wired as on the Lumia 950 XL and use the same nodes,
+  except the function of two SPI pins, which the Wi-Fi no longer claims, and the thresholds (nominal here). In TWRP the
+  UC120 passes its self test and reads the cable orientation and the current of a PC port, and the ANX7816 answers with
+  its id. No adapter, dock or USB device tried yet.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
@@ -114,6 +118,10 @@ This branch builds on the work of others. Lumia 950 sources used here:
   like the 950 XL.
 - **archienz**: the Lumia 950 Wi-Fi board data (`archienz/android_device_msft_talkman` @ `1d143f5`, the same file as in
   `Android4Lumia950/firmware-microsoft-talkman`) and the CSI lane order of the rear camera, measured on a Lumia 950.
+- **WOA-Project**: the ACPI tables of both phones (`WOA-Project/Lumia950XLPkg`, `AcpiTables/8992` and `8994`), used to
+  check what the 950 shares with the 950 XL and for the USB-C pins. The UC120 driver of the shared kernel builds on
+  `WOA-Project/Ice5Lp2k` (Bingxing Wang, Gustave Monce) and `WOA-Project/LumiaUSBC` (Googulator); full list in
+  `Documentation/arm64/cityman-credits.txt` of the kernel.
 
 Inherited from the Lumia 950 XL tree, with details in `README-cityman.md` (Credits): shadowofleaf96 (audio),
 archienz (camera measurements on the Lumia 950), lk2nd (Stephan Gerhold and contributors), the OnePlus 2 ports
