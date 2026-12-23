@@ -1,7 +1,7 @@
 # Lumia 950 (talkman), LineageOS 24.0 (Android 17)
 
-Work in progress: this branch has never been built or booted, and there is no ROM yet. The bootloader, the TWRP
-and the installer for the Lumia 950 are ready (see below).
+Work in progress. It boots on one phone, an RM-1104 (single SIM), since 2026-12-23. The bootloader, the TWRP and the
+installer for the Lumia 950 are ready (see below).
 
 `lineage-24-talkman` starts from `lineage-24-cityman`, the Lumia 950 XL tree (`README-cityman.md` describes what
 it carries: the Android 16 and 17 port, camera, iris, radio, audio). The two phones share most of the hardware,
@@ -52,7 +52,12 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   replacement battery, automatic switch-off of the iris camera IR LED.
 - Cameras in the kernel DT (`d7a949da4c1`): the 950 uses `camera-cityman.dtsi`, the file of the Lumia 950 XL, because
   modules, rails, GPIOs and CCI addresses are the same. Seen in TWRP: rear IMX230, front and iris sensors answer with
-  their ids, and so do the lens controller and the flash; the torch lights. No picture taken yet.
+  their ids, and so do the lens controller and the flash; the torch lights.
+- Cameras in Android: the vendor tree has the Nexus 5X files (VFE 4.4), the Nexus 6P ones gave green pictures. The
+  modules are turned by 180 degrees from the 950 XL: rear 90, front 270 (`sensor_lib_imx230.c`, `sensor_lib_vs6955.c`;
+  the sensor library wins over the angle in the kernel DT).
+- Boot animation: `init.talkman.rc` starts the power HAL together with SurfaceFlinger, which asks it for a boost with its
+  first frames and waits. Before that the screen stayed black for 50 seconds. The 950 XL tree has the same wait.
 - Always-on display (`119e7e2e98c`): the Duke panel gets the idle mode commands of the 950 XL panel. In TWRP it goes to
   doze and back without DSI errors; how it looks and what it saves is still to be seen in Android.
 - USB-C (`e43bb527037`, `adbdfe6b8bd`): UC120, mux and ANX7816 are wired as on the Lumia 950 XL and use the same nodes,
@@ -65,7 +70,17 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 - The install checks of `releasetools.py`, tried with a zip that writes nothing: it goes through on the 950 and stops
   when the SoC is another one.
 
-## To do before a first build and boot
+## First boots, 2026-12-23
+
+Seen in Android on the RM-1104 (SELinux permissive): display, touch, brightness, GPU, all six cores, 19 sensors, sound
+card, Wi-Fi, NFC, modem start without a SIM, rear and front camera, charging from a PC. The first boot of the day ended in
+a kernel crash 0.54 s after the start, when `msm_thermal` powered up the A57 cluster only to read its frequencies; the
+kernel does not do that any more (`08597b42a1c`), and it has not come back since.
+
+Not tried yet: calls, SMS and mobile data, audio, Bluetooth, GPS, microSD, USB-C adapters, iris unlock, video recording,
+RM-1118 (dual SIM).
+
+## To do
 
 - Audio: the TAS2553 speaker amplifier is in `common/audio.dtsi` and its Quaternary MI2S DAI in `msm8992.dtsi`. Mixer
   paths, `audio_platform_info.xml` and the ACDB files are the cityman ones. The original firmware has one calibration
@@ -73,8 +88,7 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   tried on the phone.
 - perfd: the vendor ships the perfd of the OnePlus 2, which knows the MSM8992 too (it has a case for `soc_id` 251);
   check on the phone that it handles two A57s, else go back to the one of bullhead.
-- Camera: first picture, and with it the orientation of the rear sensor (270 here, as on the 950 XL; hraj9258's DT for
-  the 950 has 90) and the tuning, which is the one of the 950 XL.
+- Camera: the tuning, which is the one of the 950 XL, and the orientation of the iris camera (90, as on the 950 XL).
 - Display: brightness curve (now the Sergej panel table), density 564 is right for 5.2".
 - Measure thermal steps, pop_mem and GPU sensor ids. `msm_therm`, used by the skin rules, reads right on the phone;
   `quiet_therm` and `pa_therm1` are not fitted and read -40 C, so no rule may use them.
@@ -103,7 +117,7 @@ This branch builds on the work of others. Lumia 950 sources used here:
   (`ec99a925`), which the LK starts from; the official installer and the device tree of its Lumia 950 TWRP.
 - **hiru**, **razorloves** and the LineageOS bullhead maintainers (Kevin F. Haggerty for the bullhead vendor
   import `8329d64`): the bullhead LineageOS 18.1 tree the talkman tree started from.
-- **Google/LGE** (bullhead, Nexus 5X, MSM8992): the power script and the A57 frequency policy, the cpusets of the
+- **Google/LGE** (bullhead, Nexus 5X, MSM8992): the camera stack in the vendor tree, the power script and the A57 frequency policy, the cpusets of the
   talkman tree, and the power profile values for CPU, audio DSP, video, modem, GPS, Wi-Fi, camera and flash
   (`device/lge/bullhead`, as kept in the talkman tree).
 - **The Android Open Source Project** (Google, Nexus 6P): the display values of the power profile
@@ -111,8 +125,8 @@ This branch builds on the work of others. Lumia 950 sources used here:
 - **Qualcomm / Code Aurora Forum**: `msm8992.dtsi` (CPU frequency tables, tsens ids, `msm_thermal` sensors, GPU
   levels) and the MSM8992 `soc_id` in socinfo (Stepan Moskovchenko, `60a841a89af`), used for the thermal-engine
   rules, the thermal HAL and the install check.
-- **Himanshu Raj** (hraj9258): the Hill flash over CCI (`a44648b956e`) and the pstore placement (`4dadc1ce859`) in
-  the shared kernel; the microSD card detect polarity and the LDO13 range (`ee9f9dbea62`) and the ID of the 47 kOhm
+- **Himanshu Raj** (hraj9258): the angle of the rear camera of the 950 (90, in his talkman camera DT); the Hill flash
+  over CCI (`a44648b956e`) and the pstore placement (`4dadc1ce859`) in the shared kernel; the microSD card detect polarity and the LDO13 range (`ee9f9dbea62`) and the ID of the 47 kOhm
   replacement battery (`56808d5d492`), measured on a Lumia 950 and used in its DT; talkman camera work (gitlab.com/hraj9258/android_device_msft_talkman `lineage-18.1-talkman`
   @ `901b039`, github.com/hraj9258/android_kernel_mmo_msm8994 `talkman-cam-clean`), credited in
   `README-cityman.md` for the cityman camera; his `msm8992-talkman-camera.dtsi` showed that the 950 wires its cameras
