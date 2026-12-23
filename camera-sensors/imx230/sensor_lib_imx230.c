@@ -184,8 +184,9 @@ struct angler_sensor_descriptor cityman_imx230_descriptor = {
             }, .size_down = 5,
         },
         .is_init_params_valid = 1,
+        /* The Lumia 950 has the module turned by 180 degrees from the 950 XL (270 there). */
         .sensor_init_params = {.modes_supported = CAMERA_MODE_2D_B, .position = BACK_CAMERA_B,
-                               .sensor_mount_angle = 270},
+                               .sensor_mount_angle = 90},
 #ifdef CITYMAN_CAMERA_FLASH
         /* Hill on CCI master 0: the daemon dlopens libflash_<name>.so. */
         .flash_name = CITYMAN_CAMERA_FLASH_NAME,

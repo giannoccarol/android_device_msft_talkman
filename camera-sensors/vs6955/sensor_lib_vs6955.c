@@ -170,8 +170,9 @@ struct angler_sensor_descriptor cityman_vs6955_descriptor = {
             }, .size_down = 4,
         },
         .is_init_params_valid = 1,
+        /* The Lumia 950 has the module turned by 180 degrees from the 950 XL (90 there). */
         .sensor_init_params = {.modes_supported = CAMERA_MODE_2D_B,
-                               .position = FRONT_CAMERA_B, .sensor_mount_angle = 90},
+                               .position = FRONT_CAMERA_B, .sensor_mount_angle = 270},
         .is_flash_supported = 0,
     },
     /*
