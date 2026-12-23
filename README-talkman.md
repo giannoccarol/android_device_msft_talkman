@@ -68,8 +68,9 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 ## To do before a first build and boot
 
 - Audio: the TAS2553 speaker amplifier is in `common/audio.dtsi` and its Quaternary MI2S DAI in `msm8992.dtsi`. Mixer
-  paths and `audio_platform_info.xml` are the cityman ones (TAS2553 on Quaternary MI2S); the ACDB files
-  are the Cityman ones. Talkman ACDB files and the speaker wiring are needed.
+  paths, `audio_platform_info.xml` and the ACDB files are the cityman ones. The original firmware has one calibration
+  set for both phones (`*_cal_8994.acdb`), indexed by app types the HAL does not ask for: it has to be converted, then
+  tried on the phone.
 - perfd: the vendor ships the perfd of the OnePlus 2, which knows the MSM8992 too (it has a case for `soc_id` 251);
   check on the phone that it handles two A57s, else go back to the one of bullhead.
 - Camera: first picture, and with it the orientation of the rear sensor (270 here, as on the 950 XL; hraj9258's DT for
