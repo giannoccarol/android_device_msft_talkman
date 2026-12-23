@@ -76,8 +76,8 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 ## First boots, 2026-12-23
 
 Seen in Android on the RM-1104 (SELinux permissive): display, touch, brightness, GPU, all six cores, sound card, Wi-Fi,
-rear and front camera, charging from a PC. The nine hardware sensors are listed; proximity, light and
-screen rotation work. Bluetooth and NFC turn on, nothing has been paired or read yet.
+rear and front camera, video recording, torch, camera button, charging from a PC, a wall charger and Qi, double tap to
+wake, always-on display. The nine hardware sensors are listed; proximity, light and screen rotation work. Bluetooth and NFC turn on, nothing has been paired or read yet.
 
 With a SIM (Iliad): LTE, mobile data, sending SMS, outgoing calls over 3G with earpiece and microphone.
 
@@ -97,7 +97,7 @@ The [installer](https://github.com/giannoccarol/installer-cityman-a16/tree/talkm
 Update mode, data kept, from Linux with PowerShell 7.
 
 Not tried yet: incoming calls and SMS, the loudspeaker in a call, Bluetooth audio, GPS, headphones, microSD, USB-C
-adapters, OTG, wall chargers, iris unlock, video recording, RM-1118 (dual SIM). VoLTE does not work on Iliad: the network
+adapters, OTG, iris unlock, RM-1118 (dual SIM). VoLTE does not work on Iliad: the network
 answers 503 and the call goes to 3G.
 
 ## To do
