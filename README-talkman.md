@@ -75,11 +75,13 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 
 ## First boots, 2026-12-23
 
-Seen in Android on the RM-1104 (SELinux permissive): display, touch, brightness, GPU, all six cores, 19 sensors, sound
-card, Bluetooth on, Wi-Fi, NFC, rear and front camera, charging from a PC. With a SIM (Iliad): LTE, mobile data, sending
-SMS. Outgoing calls: the other side hears the phone, but in the one call made so far nothing was heard from the earpiece.
-The mixer path, the audio files and the wiring in the DT are the ones of the 950 XL, where the earpiece works, so this is
-still to be checked with a longer call.
+Seen in Android on the RM-1104 (SELinux permissive): display, touch, brightness, GPU, all six cores, sound card, Wi-Fi,
+rear and front camera, charging from a PC. The nine hardware sensors are listed; accelerometer, light and proximity have
+sent data. Bluetooth and NFC turn on, nothing has been paired or read yet.
+
+With a SIM (Iliad): LTE, mobile data, sending SMS. Outgoing calls: the other side hears the phone, but in the one call
+made so far nothing was heard from the earpiece. The mixer path, the audio files and the wiring in the DT are the ones
+of the 950 XL, where the earpiece works, so this is still to be checked with a longer call.
 
 Found and fixed on the way, in the shared kernel unless noted:
 
