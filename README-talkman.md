@@ -1,6 +1,7 @@
 # Lumia 950 (talkman), LineageOS 24.0 (Android 17)
 
-Work in progress: this branch has never been built or booted. There is no release.
+Work in progress: this branch has never been built or booted, and there is no ROM yet. The bootloader, the TWRP
+and the installer for the Lumia 950 are ready (see below).
 
 `lineage-24-talkman` starts from `lineage-24-cityman`, the Lumia 950 XL tree (`README-cityman.md` describes what
 it carries: the Android 16 and 17 port, camera, iris, radio, audio). The two phones share most of the hardware,
@@ -15,6 +16,18 @@ the kernel (`Image.gz-dtb` has both DTBs) and the blobs. What changes on the Lum
 | Battery | 3340 mAh | 3000 mAh (BV-T5E) |
 | Wi-Fi PCIe | RC1 | RC0 |
 | Dual SIM model | RM-1116 | RM-1118 |
+
+## Bootloader, TWRP and installer
+
+Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
+
+- LK: [`talkman` branch of lk2nd-cityman](https://github.com/giannoccarol/lk2nd-cityman/tree/talkman), lk2nd with a
+  driver for the Duke panel. The menu shows up on screen, fastboot works, and it starts TWRP from the `recovery`
+  partition.
+- TWRP for Android 17: [release](https://github.com/giannoccarol/android_device_msft_talkman/releases/tag/twrp-talkman-a17-20261223),
+  with the kernel of this port. Screen, touch, adb and internal storage work.
+- Installer: [`talkman` branch of the installer](https://github.com/giannoccarol/installer-cityman-a16/tree/talkman),
+  `-Device talkman`. From Windows 10 Mobile it does everything but the ROM.
 
 ## Done in this branch
 
@@ -33,22 +46,28 @@ the kernel (`Image.gz-dtb` has both DTBs) and the blobs. What changes on the Lum
   report the same names); no LK or TWRP in the zip (`bootchain/` holds the Lumia 950 XL ones); no Updater list.
 - Vendor (`lineage-24-talkman` of the vendor tree): ADSP and Venus firmware signed for the MSM8992; no MSM8994 MBA
   or modem, so the modem comes from the phone's modem partition.
+- Kernel DT (`lineage-24-cityman` of the kernel, `280ea769e3d`). Checked in TWRP: the kernel takes over the display
+  that the official LK leaves on (the screen stayed black before), panel off command, full brightness range, kernel
+  thermal limits on the six cores, original battery. Not tried yet: microSD card detect and 1.8 V, 47 kOhm
+  replacement battery, automatic switch-off of the iris camera IR LED.
 
 ## To do before a first build and boot
 
 - Kernel DT (`msm8992-mmo-talkman.dts`, `msm8992-chi.dtsi`): the camera nodes are still the Qualcomm MTP ones
-  (`msm8992-camera-sensor-mtp.dtsi`), not the Lumia IMX230, front and iris sensors of `camera-cityman.dtsi`. The
-  TAS2553 speaker amplifier is in `common/audio.dtsi`, but the Q6 Quaternary MI2S speaker DAI that the cityman adds
-  in `cityman-audio.dtsi` is missing. Check Wi-Fi on RC0 (`&pcie0`) and the Duke panel.
-- Audio: mixer paths and `audio_platform_info.xml` are the cityman ones (TAS2553 on Quaternary MI2S); the ACDB files
+  (`msm8992-camera-sensor-mtp.dtsi`), not the Lumia IMX230, front and iris sensors of `camera-cityman.dtsi`. Check
+  Wi-Fi on RC0 (`&pcie0`). The Duke panel has no idle mode commands yet, which the always-on display uses on the
+  Sergej panel.
+- Audio: the TAS2553 speaker amplifier is in `common/audio.dtsi` and its Quaternary MI2S DAI in `msm8992.dtsi`. Mixer
+  paths and `audio_platform_info.xml` are the cityman ones (TAS2553 on Quaternary MI2S); the ACDB files
   are the Cityman ones. Talkman ACDB files and the speaker wiring are needed.
 - perfd: the vendor ships the MSM8994 perfd of the OnePlus 2; check that it handles two A57s, else go back to the
   MSM8992 one of bullhead.
 - Camera: rear module tuning, DCC and front sensor of the Lumia 950; flash and AF.
 - Sensors: check I2C buses and addresses against the Lumia 950 DT (the HAL comes from the talkman one).
 - Display: brightness curve (now the Sergej panel table), density 564 is right for 5.2".
-- Measure thermal steps, pop_mem and GPU sensor ids.
-- LK and TWRP for the Lumia 950 with Android 16/17 support, then the `bootchain/` step and an Updater list.
+- Measure thermal steps, pop_mem and GPU sensor ids. `msm_therm`, used by the skin rules, reads right on the phone;
+  `quiet_therm` and `pa_therm1` are not fitted and read -40 C, so no rule may use them.
+- The `bootchain/` step (LK and TWRP in the zip) and an Updater list.
 
 ## Credits
 
@@ -61,13 +80,16 @@ This branch builds on the work of others. Lumia 950 sources used here:
 - **sonic011gamer** (Android4Lumia950): the first talkman port on the Nexus 5X (bullhead) base, with the rename of
   the trees to talkman (`d2ede8f`), the talkman bring-up (`df8c18b`), AOD (`87836a7`) and the software gatekeeper
   (`5fb07a8`) in the device tree; the Lumia 950 blobs in the vendor tree (`637382e`), source of the MSM8992 ADSP
-  and Venus firmware this branch ships; the MMO devicetree for talkman and cityman in the kernel (`4042ac3f974`).
+  and Venus firmware this branch ships; the MMO devicetree for talkman and cityman in the kernel (`4042ac3f974`);
+  the Lumia 950 TWRP image of the official installer (`774019c8`), which the TWRP for Android 17 is made from, and
+  its partition and provisioning scripts.
 - **EpicLPer** (Android4Lumia950): the AP I2C sensors HAL and the PN547 NFC configuration (`5f7c122`, `58be84b`),
   the magnetometer and gyroscope calibration (`09c43fd`), the GNSS NMEA fix (`74ddc9f`) and the mmo kernel build
   (`5ae46ed`) of the talkman device tree; the AP sensor I2C buses of the talkman DT (`7d96420fc1e`).
 - **djokcho** (Android4Lumia950): maintainer of the talkman trees (merges `0caaaf0`, `085f931`, vendor `4bc7a01`);
   in the kernel the flashlight on both phones (`026ad243e88`) and the USB and charging fixes of the shared DT
-  (`73fe86913b4`).
+  (`73fe86913b4`); the Android4Lumia950 lk2nd fork (`80dcd678`) with the device tree of the Lumia 950 panel
+  (`ec99a925`), which the LK starts from; the official installer and the device tree of its Lumia 950 TWRP.
 - **hiru**, **razorloves** and the LineageOS bullhead maintainers (Kevin F. Haggerty for the bullhead vendor
   import `8329d64`): the bullhead LineageOS 18.1 tree the talkman tree started from.
 - **Google/LGE** (bullhead, Nexus 5X, MSM8992): the power script and the A57 frequency policy, the cpusets of the
@@ -79,7 +101,8 @@ This branch builds on the work of others. Lumia 950 sources used here:
   levels) and the MSM8992 `soc_id` in socinfo (Stepan Moskovchenko, `60a841a89af`), used for the thermal-engine
   rules, the thermal HAL and the install check.
 - **Himanshu Raj** (hraj9258): the Hill flash over CCI (`a44648b956e`) and the pstore placement (`4dadc1ce859`) in
-  the shared kernel; talkman camera work (gitlab.com/hraj9258/android_device_msft_talkman `lineage-18.1-talkman`
+  the shared kernel; the microSD card detect polarity and the LDO13 range (`ee9f9dbea62`) and the ID of the 47 kOhm
+  replacement battery (`56808d5d492`), measured on a Lumia 950 and used in its DT; talkman camera work (gitlab.com/hraj9258/android_device_msft_talkman `lineage-18.1-talkman`
   @ `901b039`, github.com/hraj9258/android_kernel_mmo_msm8994 `talkman-cam-clean`), credited in
   `README-cityman.md` for the cityman camera and the reference for the talkman one.
 
