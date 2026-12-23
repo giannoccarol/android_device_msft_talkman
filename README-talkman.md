@@ -50,20 +50,25 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   that the official LK leaves on (the screen stayed black before), panel off command, full brightness range, kernel
   thermal limits on the six cores, original battery. Not tried yet: microSD card detect and 1.8 V, 47 kOhm
   replacement battery, automatic switch-off of the iris camera IR LED.
+- Cameras in the kernel DT (`d7a949da4c1`): the 950 uses `camera-cityman.dtsi`, the file of the Lumia 950 XL, because
+  modules, rails, GPIOs and CCI addresses are the same. Seen in TWRP: rear IMX230, front and iris sensors answer with
+  their ids, and so do the lens controller and the flash; the torch lights. No picture taken yet.
+- Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
+  with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
+  barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
+- The install checks of `releasetools.py`, tried with a zip that writes nothing: it goes through on the 950 and stops
+  when the SoC is another one.
 
 ## To do before a first build and boot
 
-- Kernel DT (`msm8992-mmo-talkman.dts`, `msm8992-chi.dtsi`): the camera nodes are still the Qualcomm MTP ones
-  (`msm8992-camera-sensor-mtp.dtsi`), not the Lumia IMX230, front and iris sensors of `camera-cityman.dtsi`. Check
-  Wi-Fi on RC0 (`&pcie0`). The Duke panel has no idle mode commands yet, which the always-on display uses on the
-  Sergej panel.
+- Kernel DT: the Duke panel has no idle mode commands yet, which the always-on display uses on the Sergej panel.
 - Audio: the TAS2553 speaker amplifier is in `common/audio.dtsi` and its Quaternary MI2S DAI in `msm8992.dtsi`. Mixer
   paths and `audio_platform_info.xml` are the cityman ones (TAS2553 on Quaternary MI2S); the ACDB files
   are the Cityman ones. Talkman ACDB files and the speaker wiring are needed.
 - perfd: the vendor ships the MSM8994 perfd of the OnePlus 2; check that it handles two A57s, else go back to the
   MSM8992 one of bullhead.
-- Camera: rear module tuning, DCC and front sensor of the Lumia 950; flash and AF.
-- Sensors: check I2C buses and addresses against the Lumia 950 DT (the HAL comes from the talkman one).
+- Camera: first picture, and with it the orientation of the rear sensor (270 here, as on the 950 XL; hraj9258's DT for
+  the 950 has 90) and the tuning, which is the one of the 950 XL.
 - Display: brightness curve (now the Sergej panel table), density 564 is right for 5.2".
 - Measure thermal steps, pop_mem and GPU sensor ids. `msm_therm`, used by the skin rules, reads right on the phone;
   `quiet_therm` and `pa_therm1` are not fitted and read -40 C, so no rule may use them.
@@ -104,7 +109,10 @@ This branch builds on the work of others. Lumia 950 sources used here:
   the shared kernel; the microSD card detect polarity and the LDO13 range (`ee9f9dbea62`) and the ID of the 47 kOhm
   replacement battery (`56808d5d492`), measured on a Lumia 950 and used in its DT; talkman camera work (gitlab.com/hraj9258/android_device_msft_talkman `lineage-18.1-talkman`
   @ `901b039`, github.com/hraj9258/android_kernel_mmo_msm8994 `talkman-cam-clean`), credited in
-  `README-cityman.md` for the cityman camera and the reference for the talkman one.
+  `README-cityman.md` for the cityman camera; his `msm8992-talkman-camera.dtsi` showed that the 950 wires its cameras
+  like the 950 XL.
+- **archienz**: the Lumia 950 Wi-Fi board data (`archienz/android_device_msft_talkman` @ `1d143f5`, the same file as in
+  `Android4Lumia950/firmware-microsoft-talkman`) and the CSI lane order of the rear camera, measured on a Lumia 950.
 
 Inherited from the Lumia 950 XL tree, with details in `README-cityman.md` (Credits): shadowofleaf96 (audio),
 archienz (camera measurements on the Lumia 950), lk2nd (Stephan Gerhold and contributors), the OnePlus 2 ports
@@ -113,6 +121,6 @@ the Android4Lumia950 `lineage-21.0` kernel (j0sh1x, Yaroslav Zviezda/acroreiser,
 WOA-Project/SynapticsTouch (Bingxing Wang and the LumiaWoA authors), Pierre-Hugues Husson (phhusson), krazey,
 amikhasenko and ewan-xu (VoLTE), Samsung and Park Ju Hyung (arter97, exFAT), Huawei/Google (angler).
 
-Consulted for the Lumia 950, not used in this branch so far: archienz/android_device_msft_talkman
-(`lineage-18.1-talkman-hw` @ `e33ff2c`, radio and MBA notes), Mainline4Lumia (Sebastiano Barezzi, talkman on
-Linux 5.15), WOA-Project/Specifics-Talkman (Windows drivers), Android4Lumia950/firmware-microsoft-talkman.
+Consulted for the Lumia 950, not used in this branch so far: archienz's radio and MBA notes
+(`lineage-18.1-talkman-hw` @ `e33ff2c`), Mainline4Lumia (Sebastiano Barezzi, talkman on Linux 5.15),
+WOA-Project/Specifics-Talkman (Windows drivers).
