@@ -1,0 +1,17 @@
+[
+  {
+    "datetime": 1798063777,
+    "type": "UNOFFICIAL",
+    "version": "24.0",
+    "files": [
+      {
+        "filename": "lineage-24.0-20261223-UNOFFICIAL-talkman.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 37,
+        "sha256": "e30adecd66fef71f150ed72707c0473f9229a966651408a7ea82fd32ebb8d66e",
+        "size": 1065297537,
+        "url": "https://github.com/giannoccarol/android_device_msft_talkman/releases/download/lineage-24.0-20261223-talkman/lineage-24.0-20261223-UNOFFICIAL-talkman.zip"
+      }
+    ]
+  }
+]
