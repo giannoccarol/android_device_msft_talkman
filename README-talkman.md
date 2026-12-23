@@ -53,6 +53,8 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 - Cameras in the kernel DT (`d7a949da4c1`): the 950 uses `camera-cityman.dtsi`, the file of the Lumia 950 XL, because
   modules, rails, GPIOs and CCI addresses are the same. Seen in TWRP: rear IMX230, front and iris sensors answer with
   their ids, and so do the lens controller and the flash; the torch lights. No picture taken yet.
+- Always-on display (`119e7e2e98c`): the Duke panel gets the idle mode commands of the 950 XL panel. In TWRP it goes to
+  doze and back without DSI errors; how it looks and what it saves is still to be seen in Android.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
@@ -61,12 +63,11 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 
 ## To do before a first build and boot
 
-- Kernel DT: the Duke panel has no idle mode commands yet, which the always-on display uses on the Sergej panel.
 - Audio: the TAS2553 speaker amplifier is in `common/audio.dtsi` and its Quaternary MI2S DAI in `msm8992.dtsi`. Mixer
   paths and `audio_platform_info.xml` are the cityman ones (TAS2553 on Quaternary MI2S); the ACDB files
   are the Cityman ones. Talkman ACDB files and the speaker wiring are needed.
-- perfd: the vendor ships the MSM8994 perfd of the OnePlus 2; check that it handles two A57s, else go back to the
-  MSM8992 one of bullhead.
+- perfd: the vendor ships the perfd of the OnePlus 2, which knows the MSM8992 too (it has a case for `soc_id` 251);
+  check on the phone that it handles two A57s, else go back to the one of bullhead.
 - Camera: first picture, and with it the orientation of the rear sensor (270 here, as on the 950 XL; hraj9258's DT for
   the 950 has 90) and the tuning, which is the one of the 950 XL.
 - Display: brightness curve (now the Sergej panel table), density 564 is right for 5.2".
