@@ -122,6 +122,10 @@ on fs
 on late-fs
     # Start services for Boot Animation
     start servicemanager
+    # SurfaceFlinger asks the power HAL for a GPU boost with its first frames
+    # and waits for it. With the rest of class hal it came 47 s later, after
+    # bpfloader: until then the screen stayed on the first, black frame.
+    start vendor.power
     start surfaceflinger
     start bootanim
     # Mount RW partitions which need run fsck
