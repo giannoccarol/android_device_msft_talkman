@@ -306,11 +306,15 @@ PRODUCT_PROPERTY_OVERRIDES += \
     persist.log.tag.ContrastColorUtil=S \
     persist.log.tag.OpenGLRenderer=S
 
-# DRM
+# DRM. Widevine (L3, in software) sits behind the 32-bit service, with the two
+# libraries it needs: libcrypto_shim, which has to be the one of the vendor, and
+# an older protobuf (drm/)
 PRODUCT_PACKAGES += \
     android.hardware.drm@1.0-impl \
     android.hardware.drm@1.0-service \
-    android.hardware.drm-service.clearkey
+    android.hardware.drm-service.clearkey \
+    libcrypto_shim.vendor \
+    libprotobuf-cpp-lite-talkman-drm
 
 # For android_filesystem_config.h
 PRODUCT_PACKAGES += \
@@ -518,8 +522,6 @@ PRODUCT_PACKAGES += \
     libstdc++_vendor \
     libgps.utils \
     libloc_core \
-    libcrypto_shim \
-    libprotobuf-cpp-lite-3.9.1-vendorcompat \
     libutils-v33
 
 # TimeKeep

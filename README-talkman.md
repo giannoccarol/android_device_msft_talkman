@@ -67,6 +67,9 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   except the function of two SPI pins, which the Wi-Fi no longer claims, and the thresholds (nominal here). In TWRP the
   UC120 passes its self test and reads the cable orientation and the current of a PC port, and the ANX7816 answers with
   its id. No adapter, dock or USB device tried yet.
+- Protected video: `drm` has protobuf as it was in Android 8.1, which the Widevine library of the vendor tree was
+  linked with, and the script which builds it. Without it, and without a `libcrypto_shim` for the vendor, the library
+  never loaded. L3 only, in software.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
@@ -142,6 +145,8 @@ This branch builds on the work of others. Lumia 950 sources used here:
   (`device/lge/bullhead`, as kept in the talkman tree).
 - **The Android Open Source Project** (Google, Nexus 6P): the display values of the power profile
   (`device/huawei/angler`, read from `LineageOS/android_device_huawei_angler` `lineage-17.1`), as on the cityman.
+- **Google**: protobuf, in `drm` as it is in [AOSP](https://android.googlesource.com/platform/external/protobuf) at
+  `android-8.1.0_r1` ([licence](drm/LICENSE.protobuf)).
 - **Qualcomm / Code Aurora Forum**: `msm8992.dtsi` (CPU frequency tables, tsens ids, `msm_thermal` sensors, GPU
   levels) and the MSM8992 `soc_id` in socinfo (Stepan Moskovchenko, `60a841a89af`), used for the thermal-engine
   rules, the thermal HAL and the install check.
