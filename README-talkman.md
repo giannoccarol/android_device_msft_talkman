@@ -75,6 +75,10 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
   module, in Android 12.
 - Clock: `timekeep` comes from a [fork](https://github.com/giannoccarol/android_hardware_sony_timekeep/tree/lineage-24-cityman)
   of the LineageOS one, which lost up to one second at every boot without a network.
+- Radio without a SIM: the helper in the kernel tree (`5d2ed3387c9`) turns the radio line on also without a SIM or before
+  its PIN, so that the phone looks for a network, which emergency calls need. Checked against a simulated modem only: do
+  not count on it.
+- These last four are new in the build of 2026-12-25 and have not been tried on a phone yet.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
