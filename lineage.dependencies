@@ -12,9 +12,9 @@
     "remote": "github"
   },
   {
-    "repository": "LineageOS/android_hardware_sony_timekeep",
+    "repository": "giannoccarol/android_hardware_sony_timekeep",
     "target_path": "hardware/sony/timekeep",
-    "branch": "lineage-24.0",
+    "branch": "lineage-24-cityman",
     "remote": "github"
   }
 ]

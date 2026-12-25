@@ -73,6 +73,8 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 - Wi-Fi settings: `overlays/TalkmanWifiOverlay` turns on the 5 GHz hotspot (802.11ac, on channels that can start) and
   the search for saved networks with the screen off. They were in an overlay that nothing reads since the Wi-Fi became a
   module, in Android 12.
+- Clock: `timekeep` comes from a [fork](https://github.com/giannoccarol/android_hardware_sony_timekeep/tree/lineage-24-cityman)
+  of the LineageOS one, which lost up to one second at every boot without a network.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
@@ -150,6 +152,8 @@ This branch builds on the work of others. Lumia 950 sources used here:
   (`device/huawei/angler`, read from `LineageOS/android_device_huawei_angler` `lineage-17.1`), as on the cityman.
 - **Google**: protobuf, in `drm` as it is in [AOSP](https://android.googlesource.com/platform/external/protobuf) at
   `android-8.1.0_r1` ([licence](drm/LICENSE.protobuf)).
+- **Sony Mobile** (Per Astrand, Alin Jerpelea and contributors) and LineageOS: `timekeep`, which keeps the time over a
+  reboot.
 - **Qualcomm / Code Aurora Forum**: `msm8992.dtsi` (CPU frequency tables, tsens ids, `msm_thermal` sensors, GPU
   levels) and the MSM8992 `soc_id` in socinfo (Stepan Moskovchenko, `60a841a89af`), used for the thermal-engine
   rules, the thermal HAL and the install check.
