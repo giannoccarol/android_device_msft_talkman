@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: The LineageOS Project
+    SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Since Android 12 the Wi-Fi settings are read from the resources of the Wi-Fi module, and
+     only an overlay package can change them: the ones that were in
+     overlay/frameworks/opt/net/wifi never got there -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Boolean indicating whether the wifi chipset has 5GHz frequency band support -->
+    <bool translatable="false" name="config_wifi5ghzSupport">true</bool>
+
+    <!-- 802.11ac for the 5 GHz hotspot -->
+    <bool translatable="false" name="config_wifi_softap_ieee80211ac_supported">true</bool>
+
+    <!-- hostapd always takes the next channel as the second half: the ones that have
+         one, and then use 80 MHz. The one after 48 is kept for radars -->
+    <string translatable="false" name="config_wifiSoftap5gChannelList">36,44,149,157</string>
+
+    <!-- Boolean indicating whether the wifi chipset has background scan support: with the
+         screen off the chip looks for the saved networks -->
+    <bool translatable="false" name="config_wifi_background_scan_support">true</bool>
+
+    <!-- Configure wifi tcp buffersizes in the form:
+         rmem_min,rmem_def,rmem_max,wmem_min,wmem_def,wmem_max -->
+    <string name="config_wifi_tcp_buffers" translatable="false">524288,6291456,8291456,524288,6291456,8291456</string>
+
+    <!-- Enable WPA2 to WPA3 auto-upgrade: the driver has no SAE -->
+    <bool translatable="false" name="config_wifiSaeUpgradeEnabled">false</bool>
+</resources>

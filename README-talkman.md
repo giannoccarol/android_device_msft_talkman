@@ -70,6 +70,9 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 - Protected video: `drm` has protobuf as it was in Android 8.1, which the Widevine library of the vendor tree was
   linked with, and the script which builds it. Without it, and without a `libcrypto_shim` for the vendor, the library
   never loaded. L3 only, in software.
+- Wi-Fi settings: `overlays/TalkmanWifiOverlay` turns on the 5 GHz hotspot (802.11ac, on channels that can start) and
+  the search for saved networks with the screen off. They were in an overlay that nothing reads since the Wi-Fi became a
+  module, in Android 12.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
