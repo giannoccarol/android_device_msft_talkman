@@ -68,6 +68,21 @@ extern int slotId;
 
 namespace android::hardware::radio::implementation {
 
+// A request the 1.1 service of rild does not know still needs an answer: RILJ
+// holds a wake lock until it gets one, or for 60 seconds after the last
+// request. Android sends some of these at every screen on and off.
+static V1_0::RadioResponseInfo Answer(int32_t serial, V1_0::RadioError error) {
+    V1_0::RadioResponseInfo info = {};
+    info.serial = serial;
+    info.type = V1_0::RadioResponseType::SOLICITED;
+    info.error = error;
+    return info;
+}
+
+static V1_0::RadioResponseInfo NotSupported(int32_t serial) {
+    return Answer(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED);
+}
+
 Radio::Radio(sp<V1_0::IRadio> realRadio) : mRealRadio(realRadio) {
     mRadioResponse->mOnCardPresent = [this](int32_t app) { activateUiccSubscription(app); };
     // rild rejects setDataAllowed while the radio is unavailable: try again
@@ -735,8 +750,7 @@ Return<void> Radio::setCarrierInfoForImsiEncryption(
         int32_t serial, const V1_1::ImsiEncryptionInfo& imsiEncryptionInfo) {
     MAYBE_WRAP_V1_1_CALL(setCarrierInfoForImsiEncryption, serial, imsiEncryptionInfo);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->setCarrierInfoForImsiEncryptionResponse(NotSupported(serial));
 }
 
 Return<void> Radio::setSimCardPower_1_1(int32_t serial, V1_1::CardPowerState powerUp) {
@@ -751,37 +765,32 @@ Return<void> Radio::setSimCardPower_1_1(int32_t serial, V1_1::CardPowerState pow
 Return<void> Radio::startNetworkScan(int32_t serial, const V1_1::NetworkScanRequest& request) {
     MAYBE_WRAP_V1_1_CALL(startNetworkScan, serial, request);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->startNetworkScanResponse(NotSupported(serial));
 }
 
 Return<void> Radio::stopNetworkScan(int32_t serial) {
     MAYBE_WRAP_V1_1_CALL(stopNetworkScan, serial);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->stopNetworkScanResponse(NotSupported(serial));
 }
 
 Return<void> Radio::startKeepalive(int32_t serial, const V1_1::KeepaliveRequest& keepalive) {
     MAYBE_WRAP_V1_1_CALL(startKeepalive, serial, keepalive);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->startKeepaliveResponse(NotSupported(serial), {});
 }
 
 Return<void> Radio::stopKeepalive(int32_t serial, int32_t sessionHandle) {
     MAYBE_WRAP_V1_1_CALL(stopKeepalive, serial, sessionHandle);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->stopKeepaliveResponse(NotSupported(serial));
 }
 
 // Methods from ::android::hardware::radio::V1_2::IRadio follow.
 Return<void> Radio::startNetworkScan_1_2(int32_t serial, const V1_2::NetworkScanRequest& request) {
     MAYBE_WRAP_V1_2_CALL(startNetworkScan_1_2, serial, request);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->startNetworkScanResponse(NotSupported(serial));
 }
 
 Return<void> Radio::setIndicationFilter_1_2(
@@ -797,8 +806,7 @@ Return<void> Radio::setSignalStrengthReportingCriteria(int32_t serial, int32_t h
     MAYBE_WRAP_V1_2_CALL(setSignalStrengthReportingCriteria, serial, hysteresisMs, hysteresisDb,
                          thresholdsDbm, accessNetwork);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->setSignalStrengthReportingCriteriaResponse(NotSupported(serial));
 }
 
 Return<void> Radio::setLinkCapacityReportingCriteria(
@@ -809,8 +817,7 @@ Return<void> Radio::setLinkCapacityReportingCriteria(
                          hysteresisUlKbps, thresholdsDownlinkKbps, thresholdsUplinkKbps,
                          accessNetwork);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->setLinkCapacityReportingCriteriaResponse(NotSupported(serial));
 }
 
 Return<void> Radio::setupDataCall_1_2(int32_t serial, V1_2::AccessNetwork accessNetwork,
@@ -822,8 +829,7 @@ Return<void> Radio::setupDataCall_1_2(int32_t serial, V1_2::AccessNetwork access
     MAYBE_WRAP_V1_2_CALL(setupDataCall_1_2, serial, accessNetwork, dataProfileInfo, modemCognitive,
                          roamingAllowed, isRoaming, reason, addresses, dnses);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->setupDataCallResponse(NotSupported(serial), {});
 }
 
 Return<void> Radio::deactivateDataCall_1_2(int32_t serial, int32_t cid,
@@ -838,22 +844,19 @@ Return<void> Radio::setSystemSelectionChannels(
         const hidl_vec<V1_1::RadioAccessSpecifier>& specifiers) {
     MAYBE_WRAP_V1_3_CALL(setSystemSelectionChannels, serial, specifyChannels, specifiers);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->setSystemSelectionChannelsResponse(NotSupported(serial));
 }
 
 Return<void> Radio::enableModem(int32_t serial, bool on) {
     MAYBE_WRAP_V1_3_CALL(enableModem, serial, on);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->enableModemResponse(NotSupported(serial));
 }
 
 Return<void> Radio::getModemStackStatus(int32_t serial) {
     MAYBE_WRAP_V1_3_CALL(getModemStackStatus, serial);
 
-    // TODO implement
-    return Void();
+    return mRadioResponse->getModemStackStatusResponse(NotSupported(serial), true);
 }
 
 hidl_string getProtocolStringFromInt(const V1_4::PdpProtocolType protocol){
@@ -925,7 +928,8 @@ Return<void> Radio::setDataProfile_1_4(int32_t serial,
     if(legacyProfiles.size())
         WRAP_V1_0_CALL(setDataProfile, serial, hidl_vec(legacyProfiles), mRadioResponse->mDataRoaming);
 
-    return Void();
+    // Nothing to store in the modem.
+    return mRadioResponse->setDataProfileResponse(Answer(serial, V1_0::RadioError::NONE));
 }
 
 Return<void> Radio::emergencyDial(int32_t serial, const V1_0::Dial& dialInfo,
@@ -1068,7 +1072,7 @@ Return<void> Radio::setAllowedCarriers_1_4(int32_t serial,
         WRAP_V1_0_CALL(setAllowedCarriers, serial, isAllCarriersAllowed, legacyCarriers);
     }
 
-    return Void();
+    return mRadioResponse->setAllowedCarriersResponse_1_4(NotSupported(serial));
 }
 
 Return<void> Radio::getAllowedCarriers_1_4(int32_t serial) {
