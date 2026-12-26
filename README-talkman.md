@@ -76,9 +76,13 @@ Used on one phone so far, an RM-1104 (single SIM), on 2026-12-23:
 - Clock: `timekeep` comes from a [fork](https://github.com/giannoccarol/android_hardware_sony_timekeep/tree/lineage-24-cityman)
   of the LineageOS one, which lost up to one second at every boot without a network.
 - Radio without a SIM: the helper in the kernel tree (`5d2ed3387c9`) turns the radio line on also without a SIM or before
-  its PIN, so that the phone looks for a network, which emergency calls need. Checked against a simulated modem only: do
-  not count on it.
-- These last four are new in the build of 2026-12-25 and have not been tried on a phone yet.
+  its PIN, so that the phone looks for a network, which emergency calls need. Without a SIM it finds a cell, but no such
+  call has been made: do not count on it.
+- These last four are new in the build of 2026-12-25. On the phone the 5 GHz hotspot starts (no client connected yet) and
+  the Widevine service loads its libraries (no protected video played yet).
+- Newer than that build: the sound trigger library is gone, because it failed to load and sooner or later took the audio
+  service down with it, and the radio answers the requests that its 1.1 service does not know. Without an answer the phone
+  stayed awake for 65 seconds each time instead of one.
 - Checked in TWRP with this kernel: ADSP (sound card), Venus, the modem from the phone's own partition, Wi-Fi on RC0
   with the Lumia 950 board data (networks on both bands), the I2C addresses the sensors HAL uses (IMU, magnetometer,
   barometer, proximity and light), the tsens ids of cpu2 to cpu5 by loading one core at a time.
