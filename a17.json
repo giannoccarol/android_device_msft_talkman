@@ -1,16 +1,16 @@
 [
   {
-    "datetime": 1798225931,
+    "datetime": 1798307607,
     "type": "UNOFFICIAL",
     "version": "24.0",
     "files": [
       {
-        "filename": "lineage-24.0-20261225-UNOFFICIAL-talkman.zip",
+        "filename": "lineage-24.0-20261226-UNOFFICIAL-talkman_mainline.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "sha256": "0ec63153b7908d86f6398c60becde0f476058702507c00955becca627cf4b132",
-        "size": 1065126092,
-        "url": "https://github.com/giannoccarol/android_device_msft_talkman/releases/download/lineage-24.0-20261225-talkman/lineage-24.0-20261225-UNOFFICIAL-talkman.zip"
+        "sha256": "e0b08c84a8191060a0481c15526147042bbf2b2a98c8f4674686e0c1ed6b9c0d",
+        "size": 1189032181,
+        "url": "https://github.com/giannoccarol/android_device_msft_talkman_mainline/releases/download/lineage-24.0-20261226-talkman-mainline/lineage-24.0-20261226-UNOFFICIAL-talkman_mainline.zip"
       }
     ]
   }
